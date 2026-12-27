@@ -4,15 +4,16 @@ A pure Ruby implementation of [M5Unit-ASR](https://docs.m5stack.com/ja/unit/Unit
 
 ## Installation
 
-Add this line to your PicoRuby build configuration (`picoruby/build_config/xtensa-esp.rb`):
+In the build config of your R2P2-ESP32 checkout (`components/picoruby-esp32/build_config/`), pinned to a
+commit of this repository:
 
 ```ruby
-conf.gem github: 'bash0C7/picoruby-m5unit-asr', branch: 'main'
+conf.gem github: 'minishibakobo/picoruby-unitasr', checksum_hash: '<commit of minishibakobo/picoruby-unitasr>'
 ```
 
 ## Dependencies
 
-- `picoruby-uart`: (included in PicoRuby)
+- `picoruby-uart`, which is part of PicoRuby
 
 ## Quick Start
 
@@ -43,11 +44,16 @@ end
 asr = UnitASR.new(uart_instance)
 ```
 
+`new` waits 3.1 seconds for the module to start.
+
 ### Methods
 
 - `on(cmd_num, &block)` - Register a handler for a specific command number
 - `on_unknown(&block)` - Register a handler for unknown commands
-- `update` - Check for incoming commands and execute handlers
+- `update` - Read what has arrived and run the handler of at most one command. Call it from your main loop
+- `current_command_num` - The number of the last command, or `nil`
+- `awake?` - `true` once the wakeup command (`0xFF`) has arrived
+- `buffer_size` - The number of received bytes not used yet
 
 For a complete list of preset voice recognition commands and their corresponding command numbers, refer to the [UNIT-ASR Command Reference](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/635/UNIT-ASR-Command_EN.pdf).
 
@@ -86,6 +92,14 @@ loop do
 end
 ```
 
+## Development
+
+The repository is a project of [`pico`](https://github.com/minishibakobo/picoruby-selfhost), which needs
+the PicoRuby in `pico.yml`. The tests run on its VM, with a fake UART. They do not check a real module.
+
+```console
+picorake test   # or rake test
+```
 
 ## License
 
